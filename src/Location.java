@@ -174,14 +174,13 @@ public class Location {
     }
 
     /**
-     * Find an item here by name (ignoring case). Returns null if not found.
-     * Only the first word of the item name needs to match, so "oxygen"
+     * Find an item here by name. Returns null if not found.
+     * Any word of the item name will do, so "oxygen" or "tank"
      * will find the "Oxygen Tank".
      */
     public Item findItem(String word) {
         for (Item item : items) {
-            String firstWord = item.getName().toLowerCase().split(" ")[0];
-            if (item.getName().equalsIgnoreCase(word) || firstWord.equals(word)) {
+            if (item.matches(word)) {
                 return item;
             }
         }

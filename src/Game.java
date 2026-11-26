@@ -85,12 +85,9 @@ public class Game {
                 processTalk();
                 break;
             case "pick":
-                // "pick up" or "pick up hat"
-                if (command.getNoun().equals("up")) {
-                    processPickUp("");
-                } else {
-                    System.out.println("Did you mean PICK UP?");
-                }
+                // "pick up ..." is turned into "pickup" by the parser,
+                // so we only get here for things like "pick hat"
+                System.out.println("Did you mean PICK UP?");
                 break;
             case "pickup":
                 processPickUp(command.getNoun());
@@ -126,7 +123,7 @@ public class Game {
 
         System.out.println("Available commands:");
         System.out.println("  north (n), south (s), east (e), west (w)");
-        System.out.println("  look (l), talk, pick up, pickup <item>, give <item>");
+        System.out.println("  look (l), talk, pick up [item], give <item>");
         System.out.println("  backpack (i), journal (j), oxygen, help <command>, quit (q)");
         System.out.println();
         System.out.println("TIP: " + player.getLocation().getNextHelpText());
@@ -147,7 +144,7 @@ public class Game {
                 return "TALK - talk to anyone who is here.";
             case "pick":
             case "pickup":
-                return "PICK UP - pick up the first item here.  PICKUP <item> - pick up a named item.";
+                return "PICK UP - pick up the first item here.  PICK UP <item> - pick up a named item (e.g. PICK UP TANK).";
             case "give":
                 return "GIVE <item> - give an item from your backpack to someone here.";
             case "backpack":

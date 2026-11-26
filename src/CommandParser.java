@@ -12,9 +12,21 @@ public class CommandParser {
         String[] words = userText.split(" ");
 
         String verb = parseVerb(words[0]);
+        int nounStart = 1;
+
+        // "pick up ..." means the same as "pickup ..."
+        if (verb.equals("pick") && words.length > 1 && words[1].equals("up")) {
+            verb = "pickup";
+            nounStart = 2;
+        }
+
+        // the noun is all the remaining words, e.g. "oxygen tank"
         String noun = "";
-        if (words.length > 1) {
-            noun = words[1];
+        for (int i = nounStart; i < words.length; i++) {
+            if (!noun.equals("")) {
+                noun += " ";
+            }
+            noun += words[i];
         }
 
         return new Command(verb, noun);

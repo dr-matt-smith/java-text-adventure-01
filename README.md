@@ -32,7 +32,7 @@ java -cp out Main
 | `north` `south` `east` `west` | `n` `s` `e` `w` | move |
 | `look` | `l` | look around (look again to notice something else) |
 | `talk` | | talk to anyone here (may give you a quest) |
-| `pick up` / `pickup <item>` | `take`, `get` | pick up an item |
+| `pick up` / `pick up <item>` | `pickup`, `take`, `get` | pick up an item (any word of its name works, e.g. `pick up tank`) |
 | `give <item>` | | give an item to someone here |
 | `backpack` | `i` | show your items |
 | `journal` | `j` | show your quests |

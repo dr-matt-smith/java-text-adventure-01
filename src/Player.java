@@ -66,11 +66,10 @@ public class Player {
         return backpack;
     }
 
-    /** Find an item in the backpack by name (ignoring case). Returns null if not found. */
+    /** Find an item in the backpack by name. Returns null if not found. */
     public Item findItem(String word) {
         for (Item item : backpack) {
-            String firstWord = item.getName().toLowerCase().split(" ")[0];
-            if (item.getName().equalsIgnoreCase(word) || firstWord.equals(word)) {
+            if (item.matches(word)) {
                 return item;
             }
         }

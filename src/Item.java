@@ -23,6 +23,24 @@ public class Item {
         return description;
     }
 
+    /**
+     * Does the word the user typed match this item?
+     * Any one word of the name will do, so "oxygen", "tank" and
+     * "oxygen tank" all match the "Oxygen Tank".
+     */
+    public boolean matches(String word) {
+        if (name.equalsIgnoreCase(word)) {
+            return true;
+        }
+        String[] nameWords = name.toLowerCase().split(" ");
+        for (String nameWord : nameWords) {
+            if (nameWord.equals(word)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isUsedInstantly() {
         return usedInstantly;
     }
