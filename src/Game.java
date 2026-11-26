@@ -20,8 +20,8 @@ public class Game {
         playing = true;
     }
 
-    public void run() {
-        Scanner keyboard = new Scanner(System.in);
+    /** Play the game, reading the player's commands from the keyboard Scanner. */
+    public void run(Scanner keyboard) {
 
         System.out.println("==============================================");
         System.out.println("  " + map.getTitle());
@@ -54,7 +54,6 @@ public class Game {
         }
 
         System.out.println("Thanks for playing OCTAD!");
-        keyboard.close();
     }
 
     // ------------------------------------------------------------------

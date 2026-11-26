@@ -29,13 +29,18 @@ java -cp out Main
 
 ## Two games, one engine
 
-| Game | File | Run it |
-|---|---|---|
-| **Stranded** (the original OCTAD Team 2 game) - crash-landed on an alien planet, help the old man in the tavern and escape | `data/game.json` | `java -cp out Main` |
-| **The Sunken Galleon** - dive to an old wreck, help the old diver in the sea cave and bring the captain's Gold Compass back to your boat | `data/sunken-galleon.json` | `java -cp out Main data/sunken-galleon.json` |
+`java -cp out Main` shows a menu of every `.json` game in the `data` folder:
+
+| Game | File |
+|---|---|
+| **Stranded** (the original OCTAD Team 2 game) - crash-landed on an alien planet, help the old man in the tavern and escape | `data/game.json` |
+| **The Sunken Galleon** - dive to an old wreck, help the old diver in the sea cave and bring the captain's Gold Compass back to your boat | `data/sunken-galleon.json` |
 
 Both use exactly the same Java code - only the JSON file is different.
-To make your own game, copy one of the JSON files, change it, and run `java -cp out Main data/my-game.json`.
+
+To make your own game, copy one of the JSON files into `data`, change it, and it appears in the menu
+(its `title` is the menu text). A file with a mistake is reported and left out of the menu.
+To skip the menu and play one file directly: `java -cp out Main data/my-game.json`
 
 ## The game data - `data/game.json`
 
@@ -75,6 +80,7 @@ this project: JSON objects become `HashMap`s, lists become `ArrayList`s.
 
 | Unity C# (OCTAD-team-2) | Java | Notes |
 |---|---|---|
+| - | `Main` | start menu - lists the games in `data/` and loads the one chosen |
 | `MyGameManager` + `UserInputter` | `Game` | `Scanner` input loop + one method per command |
 | `CommandParser` + `CommandAndOtherWords` + `Util` enums | `CommandParser` + `Command` | verbs are plain Strings, synonyms mapped to one verb |
 | `Map` | `GameMap` | loads `data/game.json`, builds the locations (2 passes: create, then link exits) |
