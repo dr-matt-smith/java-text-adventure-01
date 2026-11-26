@@ -4,29 +4,27 @@ import java.util.Scanner;
  * Runs the game: reads a line from the user, parses it into a Command,
  * then carries out that command.
  *
- * Goal: survive on the planet (keep your oxygen above 0%) and complete the
- * old man's quest to get a part for your ship. Then go back to your ship.
+ * All the game data (locations, items, quests, how to win) is loaded
+ * from data/game.json by the GameMap class - this class is the game "engine".
  */
 public class Game {
     private GameMap map;
     private Player player;
     private CommandParser parser;
     private boolean playing;
-    private boolean hasShipPart;
 
-    public Game() {
-        map = new GameMap();
-        player = new Player();
+    public Game(GameMap map) {
+        this.map = map;
+        player = new Player(map.getMaxOxygen(), map.getOxygenUsedPerTurn());
         parser = new CommandParser();
         playing = true;
-        hasShipPart = false;
     }
 
     public void run() {
         Scanner keyboard = new Scanner(System.in);
 
         System.out.println("==============================================");
-        System.out.println("  OCTAD - Open College Text ADventure");
+        System.out.println("  " + map.getTitle());
         System.out.println("  Type HELP for a list of commands.");
         System.out.println("==============================================");
         System.out.println();
@@ -187,9 +185,9 @@ public class Game {
         if (quest == null) {
             System.out.println(here.getTalkText());
         } else if (quest.isComplete()) {
-            System.out.println("Old man: \"Thanks again for finding my hat!\"");
+            System.out.println(quest.getThanksText());
         } else if (player.getQuests().contains(quest)) {
-            System.out.println("Old man: \"Have you found my hat yet? It's somewhere in the forest.\"");
+            System.out.println(quest.getReminderText());
         } else {
             System.out.println(here.getTalkText());
             player.addQuest(quest);
@@ -222,9 +220,9 @@ public class Game {
         System.out.println("You picked up: " + item);
 
         if (item.isUsedInstantly()) {
-            // the only instant item at the moment is the oxygen tank
-            player.increaseOxygen(20);
-            System.out.println("Your oxygen level has increased by 20%.");
+            // e.g. an oxygen tank - used straight away, not kept
+            player.increaseOxygen(item.getOxygenBoost());
+            System.out.println("Your oxygen level has increased by " + item.getOxygenBoost() + "%.");
         } else {
             player.addItem(item);
         }
@@ -249,17 +247,15 @@ public class Game {
         }
 
         if (quest.isComplete() || !item.getName().equalsIgnoreCase(quest.getItemNeeded())) {
-            System.out.println("Old man: \"I don't need that.\"");
+            System.out.println(quest.getWrongItemText());
             return;
         }
 
         player.removeItem(item);
         quest.setComplete();
-        hasShipPart = true;
-        player.addItem(new Item("Power Coupling", "a part to repair your ship", false));
-        System.out.println("Old man: \"My hat! Thank you! Here is your reward.\"");
-        System.out.println("Quest complete! You receive " + quest.getReward());
-        System.out.println("Now get back to your ship!");
+        player.addItem(quest.getReward());
+        System.out.println(quest.getCompleteText());
+        System.out.println("Quest complete! You receive: " + quest.getReward());
     }
 
     private void processBackpack() {
@@ -298,22 +294,22 @@ public class Game {
         player.setLocation(newLocation);
         System.out.println(newLocation.getFullDescription());
 
-        // win: back in the ship with the part needed to fix it
-        if (hasShipPart && newLocation.getName().equals("In Ship")) {
+        // win: in the win location, carrying the item needed
+        if (newLocation == map.getWinLocation() && player.hasItem(map.getWinItemNeeded())) {
             System.out.println();
-            System.out.println("You fit the Power Coupling into the engine. The ship roars back to life!");
-            System.out.println("*** YOU ESCAPED THE PLANET - YOU WIN! ***");
+            System.out.println(map.getWinText());
             playing = false;
         }
     }
 
     /**
      * Called after every command.
-     * Inside the ship your oxygen is refilled; everywhere else it goes down.
+     * In the refill location (the ship) your oxygen is refilled;
+     * everywhere else it goes down.
      */
     private void updateOxygen() {
-        if (player.getLocation().getName().equals("In Ship")) {
-            if (player.getOxygen() < Player.MAX_OXYGEN) {
+        if (player.getLocation() == map.getOxygenRefillLocation()) {
+            if (player.getOxygen() < player.getMaxOxygen()) {
                 player.refillOxygen();
                 System.out.println("Oxygen refilled.");
             }
@@ -325,8 +321,7 @@ public class Game {
 
         if (player.isDead()) {
             System.out.println();
-            System.out.println("You run out of oxygen and collapse...");
-            System.out.println("*** GAME OVER ***");
+            System.out.println(map.getGameOverText());
             playing = false;
         }
     }

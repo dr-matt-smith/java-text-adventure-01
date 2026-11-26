@@ -17,6 +17,8 @@ reward (a part for your ship) back to the ship.
 
 ## Run it
 
+Run these from the project folder (the one containing `src` and `data`):
+
 ```bash
 javac -d out src/*.java
 ```
@@ -24,6 +26,27 @@ javac -d out src/*.java
 ```bash
 java -cp out Main
 ```
+
+To play a different game file: `java -cp out Main data/my-game.json`
+
+## The game data - `data/game.json`
+
+All the game content lives in `data/game.json`, not in the Java code, so you can change
+the story, add locations or items, without touching Java (and without recompiling).
+
+- **settings**: `title`, `startLocation`, `oxygen` (`max`, `usedPerTurn`, `refillLocation`),
+  `win` (`location`, `itemNeeded`, `text`), `gameOverText`
+- **`locations`**: a list - each has a `name`, `exits` (e.g. `{ "south": "Cave" }`),
+  `descriptions`, `look` and `help` (lists of texts), and optionally:
+  - `talk` - what someone here says
+  - `items` - `{ "name", "description" }`, plus `"oxygenBoost": 20` for an item that is used at once
+  - `quest` - `name`, `description`, `itemNeeded`, the `reward` item, and the texts the character says
+
+Exits and settings refer to locations by their `name`. If something is wrong in the file the
+game says what and where, e.g. `there is no location called "Caves"` or `JSON error on line 29`.
+
+Java has no built-in JSON reader, so `JsonReader.java` is a small one (~200 lines) written for
+this project: JSON objects become `HashMap`s, lists become `ArrayList`s.
 
 ## Commands
 
@@ -46,13 +69,15 @@ java -cp out Main
 |---|---|---|
 | `MyGameManager` + `UserInputter` | `Game` | `Scanner` input loop + one method per command |
 | `CommandParser` + `CommandAndOtherWords` + `Util` enums | `CommandParser` + `Command` | verbs are plain Strings, synonyms mapped to one verb |
-| `Map` | `GameMap` | builds and links all 8 locations |
+| `Map` | `GameMap` | loads `data/game.json`, builds the locations (2 passes: create, then link exits) |
+| - | `JsonReader` | small JSON reader, so no libraries are needed |
 | `Location` | `Location` | exits, descriptions, look/help texts, items, quest |
 | `Player` | `Player` | location, oxygen (int %), backpack, quests |
-| `PickUp` | `Item` | `usedInstantly` flag replaces the hard-coded id check |
-| `Quest` | `Quest` | adds the item needed + reward, so the quest can be finished |
+| `PickUp` | `Item` | `oxygenBoost` (from the JSON) replaces the hard-coded id check |
+| `Quest` | `Quest` | adds the item needed, reward item and character texts, so the quest can be finished |
 
 Differences from the Unity original:
+- the game data is loaded from a JSON file (the Unity team's `Util.cs` had `// TODO: Read a file instead.`)
 - finished the hat quest (`give hat`) and added a win (repair the ship) and lose (oxygen runs out)
 - fixed bugs: `backpack`/`journal` only listed the last entry, LOOK and HELP shared one counter,
   and the Scrapyard's look texts were overwritten by its help texts

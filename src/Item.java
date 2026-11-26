@@ -1,18 +1,18 @@
 /**
  * Something the player can pick up.
  *
- * If usedInstantly is true the item is used up as soon as it is picked up
- * (e.g. an oxygen tank) and it does not go into the backpack.
+ * If oxygenBoost is more than 0, the item is used up as soon as it is
+ * picked up (e.g. an oxygen tank) and does not go into the backpack.
  */
 public class Item {
     private String name;
     private String description;
-    private boolean usedInstantly;
+    private int oxygenBoost;
 
-    public Item(String name, String description, boolean usedInstantly) {
+    public Item(String name, String description, int oxygenBoost) {
         this.name = name;
         this.description = description;
-        this.usedInstantly = usedInstantly;
+        this.oxygenBoost = oxygenBoost;
     }
 
     public String getName() {
@@ -21,6 +21,14 @@ public class Item {
 
     public String getDescription() {
         return description;
+    }
+
+    public int getOxygenBoost() {
+        return oxygenBoost;
+    }
+
+    public boolean isUsedInstantly() {
+        return oxygenBoost > 0;
     }
 
     /**
@@ -39,10 +47,6 @@ public class Item {
             }
         }
         return false;
-    }
-
-    public boolean isUsedInstantly() {
-        return usedInstantly;
     }
 
     public String toString() {

@@ -44,11 +44,24 @@ public class Location {
 
     // ---------- exits ----------
 
-    public void setExits(Location north, Location south, Location east, Location west) {
-        exitNorth = north;
-        exitSouth = south;
-        exitEast = east;
-        exitWest = west;
+    /** direction is one of "north", "south", "east", "west" */
+    public void setExit(String direction, Location location) {
+        switch (direction) {
+            case "north":
+                exitNorth = location;
+                break;
+            case "south":
+                exitSouth = location;
+                break;
+            case "east":
+                exitEast = location;
+                break;
+            case "west":
+                exitWest = location;
+                break;
+            default:
+                throw new RuntimeException("game.json: unknown exit direction \"" + direction + "\" in " + name);
+        }
     }
 
     /**

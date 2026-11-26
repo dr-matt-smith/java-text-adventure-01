@@ -1,180 +1,224 @@
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+
 /**
- * Builds all the locations in the game and links them together.
+ * Loads the game world from a JSON file (data/game.json) and builds
+ * all the Location, Item and Quest objects from it.
  *
- *                                 [Market]
- *                                    |
- *                [In Ship]           |
- *                    |               |
- *    [Forest] --- [Outside Ship] --- [Town] --- [Tavern]
- *                    |               |
- *                 [Cave]         [Scrapyard]
+ * The JSON is read in TWO passes:
+ *   1. create every Location (so they all exist)
+ *   2. link up the exits - this needs pass 1 first, because an exit can
+ *      point to a location that comes later in the file
  *
- *  In Ship      : south -> Outside Ship
- *  Outside Ship : north -> In Ship, south -> Cave, west -> Forest, east -> Town
- *  Town         : west -> Outside Ship, north -> Market, south -> Scrapyard, east -> Tavern
+ * It also keeps the game settings from the file (start location, oxygen,
+ * how to win), so the Game class can ask for them.
  */
 public class GameMap {
+    private HashMap<String, Location> locations = new HashMap<String, Location>();
+
+    private String title;
     private Location startLocation;
+    private int maxOxygen;
+    private int oxygenUsedPerTurn;
+    private Location oxygenRefillLocation;
+    private Location winLocation;
+    private String winItemNeeded;
+    private String winText;
+    private String gameOverText;
 
-    public GameMap() {
-        // ---- create the locations ----
-        Location inShip = new Location("In Ship");
-        Location outsideShip = new Location("Outside Ship");
-        Location cave = new Location("Cave");
-        Location forest = new Location("Forest");
-        Location town = new Location("Town");
-        Location tavern = new Location("Tavern");
-        Location scrapyard = new Location("Scrapyard");
-        Location market = new Location("Market");
+    public GameMap(String fileName) throws IOException {
+        HashMap<String, Object> game = asObject(JsonReader.readFile(fileName), "the whole file");
 
-        startLocation = inShip;
+        ArrayList<Object> locationList = getList(game, "locations");
 
-        // ---- link the exits:  north, south, east, west ----
-        inShip.setExits(null, outsideShip, null, null);
-        outsideShip.setExits(inShip, cave, town, forest);
-        cave.setExits(outsideShip, null, null, null);
-        forest.setExits(null, null, outsideShip, null);
-        town.setExits(market, scrapyard, tavern, outsideShip);
-        market.setExits(null, town, null, null);
-        tavern.setExits(null, null, null, town);
-        scrapyard.setExits(town, null, null, null);
+        // ---- pass 1: create every location ----
+        for (Object entry : locationList) {
+            HashMap<String, Object> data = asObject(entry, "a location");
+            Location location = createLocation(data);
+            locations.put(location.getName(), location);
+        }
 
-        // ---- In Ship ----
-        inShip.setDescriptions(new String[] {
-            "You wake up in the spaceship to the feeling of your eyes being stung by extremely bright lights.\n"
-            + "In the centre of the ship, you see a body lying on a table with bright lights trained down on it.\n"
-            + "If somehow I could find out what's wrong with this ship...\n"
-            + "There is no way I am getting off this planet right now.",
-            "You are back inside your damaged spaceship. The air here is fresh.",
-            "The ship's lights hum. At least you can breathe properly in here."
-        });
-        inShip.setLookTexts(new String[] {
-            "There is a door to the South.",
-            "The ship seems damaged."
-        });
-        inShip.setHelpTexts(new String[] {
-            "Your spaceship seems to be broken.",
-            "You need to leave the ship to find parts.",
-            "Your oxygen is refilled whenever you come back to the ship."
-        });
+        // ---- pass 2: link up the exits ----
+        for (Object entry : locationList) {
+            HashMap<String, Object> data = asObject(entry, "a location");
+            Location location = locations.get(getString(data, "name"));
 
-        // ---- Outside Ship ----
-        outsideShip.setDescriptions(new String[] {
-            "You are in a dark field.\n"
-            + "Behind you there is a door leading back to the spaceship."
-        });
-        outsideShip.setLookTexts(new String[] {
-            "To the west, you see a forest.",
-            "To the east there is a small town.",
-            "To the south, there appears to be a dark cave.",
-            "To the north is the door back into your ship."
-        });
-        outsideShip.setHelpTexts(new String[] {
-            "Try to LOOK around for places you can go.",
-            "Try to get some items to fix your ship."
-        });
+            HashMap<String, Object> exits = getObject(data, "exits");
+            for (String direction : exits.keySet()) {
+                String otherName = getString(exits, direction);
+                location.setExit(direction, findLocation(otherName));
+            }
+        }
 
-        // ---- Cave ----
-        cave.setDescriptions(new String[] {
-            "You are in a really dark cave with a significantly lower temperature.\n"
-            + "There is a strong stench of dampness in the air."
-        });
-        cave.setLookTexts(new String[] {
-            "You can see a really dim light coming from the very back of the cave.",
-            "There is something metallic glinting near the entrance of the cave.",
-            "To the north is your crashed spaceship."
-        });
-        cave.setHelpTexts(new String[] {
-            "You might need some source of light to go deeper into the cave.",
-            "It seems too dark to go further into the cave."
-        });
-        cave.addItem(new Item("Oxygen Tank", "an oxygen tank that refills your oxygen level by 20%", true));
+        // ---- game settings ----
+        title = getString(game, "title");
+        startLocation = findLocation(getString(game, "startLocation"));
+        gameOverText = getString(game, "gameOverText");
 
-        // ---- Forest ----
-        forest.setDescriptions(new String[] {
-            "You are in a forest surrounded by dense fog and tall trees.\n"
-            + "The forest floor is strewn with dead animal carcasses.\n"
-            + "You can hear rumblings of bushes in the distance."
-        });
-        forest.setLookTexts(new String[] {
-            "To the east is your crashed spaceship.",
-            "Something is caught on a low branch..."
-        });
-        forest.setHelpTexts(new String[] {
-            "It's dangerous here.",
-            "You might need some weapon to go deeper into the forest."
-        });
-        forest.addItem(new Item("Hat", "a dirty old hat", false));
+        HashMap<String, Object> oxygen = getObject(game, "oxygen");
+        maxOxygen = getInt(oxygen, "max");
+        oxygenUsedPerTurn = getInt(oxygen, "usedPerTurn");
+        oxygenRefillLocation = findLocation(getString(oxygen, "refillLocation"));
 
-        // ---- Town ----
-        town.setDescriptions(new String[] {
-            "You have entered the town. It's a small busy town; the aliens don't seem to care about you."
-        });
-        town.setLookTexts(new String[] {
-            "There is a scrapyard to the south, you might find some items to repair your ship.",
-            "To the north you see a small market, maybe you can purchase items.",
-            "To the west is your crashed spaceship.",
-            "To the east there is a small old tavern, you might get some help there."
-        });
-        town.setHelpTexts(new String[] {
-            "You can buy items in the market.",
-            "You can find parts for your ship in the scrapyard.",
-            "You can talk to someone in the tavern."
-        });
+        HashMap<String, Object> win = getObject(game, "win");
+        winLocation = findLocation(getString(win, "location"));
+        winItemNeeded = getString(win, "itemNeeded");
+        winText = getString(win, "text");
+    }
 
-        // ---- Market ----
-        market.setDescriptions(new String[] {
-            "You enter the market and notice a few stalls with bright, dimming lights.\n"
-            + "People seem to be friendly here.\n"
-            + "You'll be able to trade items in the market."
-        });
-        market.setLookTexts(new String[] {
-            "You see four stalls."
-        });
-        market.setHelpTexts(new String[] {
-            "Try to talk to the sellers.",
-            "You can buy items here in the market."
-        });
+    /** Build one Location (without its exits) from its JSON data. */
+    private Location createLocation(HashMap<String, Object> data) {
+        Location location = new Location(getString(data, "name"));
 
-        // ---- Tavern ----
-        tavern.setDescriptions(new String[] {
-            "You enter the tavern, it's nice and warm here.\n"
-            + "There is nice music playing in the background and it feels cozy."
-        });
-        tavern.setLookTexts(new String[] {
-            "There is an old man sitting at the bar looking at you, looks like he wants to TALK to you.",
-            "You see an old boom box playing in the corner."
-        });
-        tavern.setHelpTexts(new String[] {
-            "Try to TALK to someone.",
-            "Maybe the old man at the bar can help you."
-        });
-        tavern.setTalkText(
-            "Old man: \"Hey there, I have a mission for you!\n"
-            + "  I've lost my hat in the forest. I need you to bring it back to me.\n"
-            + "  I'll give you a reward once you bring me that hat.\"");
-        tavern.setQuest(new Quest(
-            "Hat",
-            "Bring the hat from the forest to the old man in the tavern (GIVE HAT)",
-            "Hat",
-            "a Power Coupling - a part for your ship!"));
+        location.setDescriptions(getStringArray(data, "descriptions"));
+        location.setLookTexts(getStringArray(data, "look"));
+        location.setHelpTexts(getStringArray(data, "help"));
 
-        // ---- Scrapyard ----
-        scrapyard.setDescriptions(new String[] {
-            "You walk into the scrapyard."
-        });
-        scrapyard.setLookTexts(new String[] {
-            "You see extremely large piles of broken cars.",
-            "You can see lots of junk.",
-            "You see the town behind you, to the north."
-        });
-        scrapyard.setHelpTexts(new String[] {
-            "Look for parts to fix your ship.",
-            "Maybe you can find useful parts to fix your ship."
-        });
+        // these are optional - not every location has them
+        if (data.containsKey("talk")) {
+            location.setTalkText(getString(data, "talk"));
+        }
+
+        if (data.containsKey("items")) {
+            for (Object entry : getList(data, "items")) {
+                location.addItem(createItem(asObject(entry, "an item")));
+            }
+        }
+
+        if (data.containsKey("quest")) {
+            location.setQuest(createQuest(getObject(data, "quest")));
+        }
+
+        return location;
+    }
+
+    private Item createItem(HashMap<String, Object> data) {
+        int oxygenBoost = 0; // optional - most items don't give oxygen
+        if (data.containsKey("oxygenBoost")) {
+            oxygenBoost = getInt(data, "oxygenBoost");
+        }
+        return new Item(getString(data, "name"), getString(data, "description"), oxygenBoost);
+    }
+
+    private Quest createQuest(HashMap<String, Object> data) {
+        Quest quest = new Quest(
+            getString(data, "name"),
+            getString(data, "description"),
+            getString(data, "itemNeeded"),
+            createItem(getObject(data, "reward")));
+
+        quest.setReminderText(getString(data, "reminderText"));
+        quest.setWrongItemText(getString(data, "wrongItemText"));
+        quest.setCompleteText(getString(data, "completeText"));
+        quest.setThanksText(getString(data, "thanksText"));
+        return quest;
+    }
+
+    private Location findLocation(String name) {
+        Location location = locations.get(name);
+        if (location == null) {
+            throw new RuntimeException("game.json: there is no location called \"" + name + "\"");
+        }
+        return location;
+    }
+
+    // ------------------------------------------------------------------
+    // getters for the game settings
+    // ------------------------------------------------------------------
+
+    public String getTitle() {
+        return title;
     }
 
     public Location getStartLocation() {
         return startLocation;
+    }
+
+    public int getMaxOxygen() {
+        return maxOxygen;
+    }
+
+    public int getOxygenUsedPerTurn() {
+        return oxygenUsedPerTurn;
+    }
+
+    public Location getOxygenRefillLocation() {
+        return oxygenRefillLocation;
+    }
+
+    public Location getWinLocation() {
+        return winLocation;
+    }
+
+    public String getWinItemNeeded() {
+        return winItemNeeded;
+    }
+
+    public String getWinText() {
+        return winText;
+    }
+
+    public String getGameOverText() {
+        return gameOverText;
+    }
+
+    // ------------------------------------------------------------------
+    // helpers to get values out of the JSON data
+    // (each one gives a clear error message if game.json is wrong)
+    // ------------------------------------------------------------------
+
+    private Object getValue(HashMap<String, Object> data, String key) {
+        if (!data.containsKey(key)) {
+            throw new RuntimeException("game.json: missing \"" + key + "\"");
+        }
+        return data.get(key);
+    }
+
+    private String getString(HashMap<String, Object> data, String key) {
+        Object value = getValue(data, key);
+        if (!(value instanceof String)) {
+            throw new RuntimeException("game.json: \"" + key + "\" should be text in quotes");
+        }
+        return (String) value;
+    }
+
+    private int getInt(HashMap<String, Object> data, String key) {
+        Object value = getValue(data, key);
+        if (!(value instanceof Integer)) {
+            throw new RuntimeException("game.json: \"" + key + "\" should be a whole number");
+        }
+        return (Integer) value;
+    }
+
+    @SuppressWarnings("unchecked")
+    private ArrayList<Object> getList(HashMap<String, Object> data, String key) {
+        Object value = getValue(data, key);
+        if (!(value instanceof ArrayList)) {
+            throw new RuntimeException("game.json: \"" + key + "\" should be a list [ ... ]");
+        }
+        return (ArrayList<Object>) value;
+    }
+
+    private HashMap<String, Object> getObject(HashMap<String, Object> data, String key) {
+        return asObject(getValue(data, key), "\"" + key + "\"");
+    }
+
+    @SuppressWarnings("unchecked")
+    private HashMap<String, Object> asObject(Object value, String what) {
+        if (!(value instanceof HashMap)) {
+            throw new RuntimeException("game.json: " + what + " should be an object { ... }");
+        }
+        return (HashMap<String, Object>) value;
+    }
+
+    /** A JSON list of strings -> a Java String[] array */
+    private String[] getStringArray(HashMap<String, Object> data, String key) {
+        ArrayList<Object> list = getList(data, key);
+        String[] array = new String[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            array[i] = (String) list.get(i);
+        }
+        return array;
     }
 }
