@@ -3,7 +3,7 @@
 OCTAD = **O**pen **C**ollege **T**ext **AD**venture
 
 A simple, text-only Java version of the **OCTAD Team 2** Unity C# text adventure
-(`OCTAD-team-2`, around 2018). Same planet, same locations and the same texts,
+([Year4-Games-Development/OCTAD-team-2](https://github.com/Year4-Games-Development/OCTAD-team-2), 2018). Same planet, same locations and the same texts,
 but it runs in the terminal with plain Java - no libraries, no build tool.
 
 ## The game
@@ -96,3 +96,9 @@ Differences from the Unity original:
 - fixed bugs: `backpack`/`journal` only listed the last entry, LOOK and HELP shared one counter,
   and the Scrapyard's look texts were overwritten by its help texts
 - the Cave's "lantern" look text now hints at the oxygen tank instead (there is no lantern item)
+
+## Licence
+
+MIT - see [LICENSE](LICENSE). Based on the MIT-licensed
+[OCTAD Team 2](https://github.com/Year4-Games-Development/OCTAD-team-2) Unity game
+by Year4-Games-Development.
