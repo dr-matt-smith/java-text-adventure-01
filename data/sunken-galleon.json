@@ -1,0 +1,169 @@
+{
+  "title": "The Sunken Galleon - an OCTAD text adventure",
+
+  "startLocation": "Dive Boat",
+
+  "oxygen": {
+    "max": 100,
+    "usedPerTurn": 3,
+    "refillLocation": "Dive Boat"
+  },
+
+  "win": {
+    "location": "Dive Boat",
+    "itemNeeded": "Gold Compass",
+    "text": "You haul yourself onto the boat and hold up the Gold Compass. It glints in the sun.\nThe legend was true - the captain's compass is found!\n*** YOU FOUND THE TREASURE - YOU WIN! ***"
+  },
+
+  "gameOverText": "Your air runs out. Everything goes dark and quiet...\n*** GAME OVER ***",
+
+  "locations": [
+    {
+      "name": "Dive Boat",
+      "exits": { "south": "Reef" },
+      "descriptions": [
+        "You sit on the edge of a small dive boat, rocking on a calm blue sea.\nSomewhere below you lies the wreck of an old galleon - and the legend of the captain's Gold Compass.\nYour air tank is full. Time to dive.",
+        "You are back on the dive boat. You take off your mask and breathe fresh air.",
+        "The dive boat bobs gently. Gulls cry overhead."
+      ],
+      "look": [
+        "The ladder at the back of the boat leads down into the water, to the South.",
+        "A spare tank rack holds your air supply."
+      ],
+      "help": [
+        "Dive down to the South to start exploring.",
+        "Your air is refilled every time you come back to the boat.",
+        "Every move underwater uses air - watch your OXYGEN."
+      ]
+    },
+
+    {
+      "name": "Reef",
+      "exits": { "north": "Dive Boat", "south": "Wreck Deck", "east": "Kelp Forest", "west": "Sea Cave" },
+      "descriptions": [
+        "You sink down onto a bright coral reef. Clouds of tiny fish dart around you.",
+        "You swim back over the coral reef. A turtle drifts lazily past."
+      ],
+      "look": [
+        "To the south the reef drops away, and you can make out the dark shape of a ship's hull.",
+        "To the east, tall green kelp sways in the current.",
+        "To the west there is the black mouth of a sea cave. You think you see a light inside.",
+        "Above you, to the north, is the shadow of your dive boat."
+      ],
+      "help": [
+        "The wreck is to the south.",
+        "Something - or someone - is in the sea cave to the west."
+      ]
+    },
+
+    {
+      "name": "Kelp Forest",
+      "exits": { "west": "Reef" },
+      "descriptions": [
+        "You push through a forest of giant kelp. Long green ribbons wrap around your arms.",
+        "The kelp forest is dim and swaying. It is easy to lose your way in here."
+      ],
+      "look": [
+        "Something is tangled in the kelp at the bottom - a strap and a lens...",
+        "To the west, the kelp thins out back towards the reef."
+      ],
+      "help": [
+        "Things that get lost often end up tangled in kelp.",
+        "Maybe someone is missing something?"
+      ],
+      "items": [
+        { "name": "Camera", "description": "an underwater camera with a broken strap" }
+      ]
+    },
+
+    {
+      "name": "Sea Cave",
+      "exits": { "east": "Reef" },
+      "descriptions": [
+        "You swim into a narrow sea cave. A diver with a torch is sitting on a rock ledge, looking fed up.",
+        "You are back in the sea cave. The old diver waves to you with her torch."
+      ],
+      "look": [
+        "The old diver points her torch at you, as if she wants to TALK.",
+        "The cave walls are covered in tiny glowing creatures.",
+        "To the east is the way back out to the reef."
+      ],
+      "help": [
+        "Try to TALK to the diver.",
+        "The diver might know something about the wreck."
+      ],
+      "talk": "Old diver: \"Ah, a new face! I've been diving this wreck for thirty years.\n  I found the captain's Gold Compass in his cabin years ago - but today I lost my camera\n  somewhere in the kelp forest. Bring me my camera and the compass is yours.\"",
+      "quest": {
+        "name": "Lost Camera",
+        "description": "Find the old diver's camera in the kelp forest and GIVE it to her in the sea cave",
+        "itemNeeded": "Camera",
+        "reminderText": "Old diver: \"No camera yet? Try the kelp forest, east of the reef.\"",
+        "wrongItemText": "Old diver: \"What would I want with that? I need my camera!\"",
+        "completeText": "Old diver: \"My camera! All my photos are safe! A deal is a deal - here you go.\"",
+        "thanksText": "Old diver: \"Go on, get that compass up to the surface!\"",
+        "reward": { "name": "Gold Compass", "description": "the captain's legendary compass - take it back to the boat!" }
+      }
+    },
+
+    {
+      "name": "Wreck Deck",
+      "exits": { "north": "Reef", "south": "Cargo Hold", "east": "Captain's Cabin" },
+      "descriptions": [
+        "You land on the tilted deck of an ancient galleon. Its broken mast lies across the sand.",
+        "You drift over the deck of the wreck. A crab scuttles under a cannon."
+      ],
+      "look": [
+        "There are rusted cannons all along the deck.",
+        "To the east is the door to the captain's cabin, hanging off its hinges.",
+        "To the south, a hatch leads down into the cargo hold.",
+        "To the north, the reef rises back up towards the boat."
+      ],
+      "help": [
+        "The captain's cabin is to the east.",
+        "Explore the cargo hold to the south - divers sometimes leave spare tanks."
+      ]
+    },
+
+    {
+      "name": "Captain's Cabin",
+      "exits": { "west": "Wreck Deck" },
+      "descriptions": [
+        "You squeeze into the captain's cabin. A heavy desk is bolted to the floor, its drawers all open and empty.",
+        "The captain's cabin is just as empty as before."
+      ],
+      "look": [
+        "The desk drawers have been searched long ago. Someone got here before you.",
+        "An old boot is lying in the corner.",
+        "To the west is the deck of the wreck."
+      ],
+      "help": [
+        "Whoever searched this cabin might still be around...",
+        "Perhaps the old diver in the sea cave knows where the compass went."
+      ],
+      "items": [
+        { "name": "Old Boot", "description": "a soggy leather boot" }
+      ]
+    },
+
+    {
+      "name": "Cargo Hold",
+      "exits": { "north": "Wreck Deck" },
+      "descriptions": [
+        "You swim down into the dark cargo hold. Broken barrels float near the ceiling.",
+        "You are in the gloomy cargo hold of the wreck."
+      ],
+      "look": [
+        "A diving air tank has been left wedged between two barrels.",
+        "There are piles of broken barrels and rotten rope.",
+        "To the north is the hatch back up to the deck."
+      ],
+      "help": [
+        "An air tank would give you more time underwater.",
+        "Don't stay down here too long."
+      ],
+      "items": [
+        { "name": "Air Tank", "description": "a spare air tank that gives you 25% more air", "oxygenBoost": 25 }
+      ]
+    }
+  ]
+}

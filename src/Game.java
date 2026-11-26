@@ -150,7 +150,8 @@ public class Game {
             case "journal":
                 return "JOURNAL - shows your quests.";
             case "oxygen":
-                return "OXYGEN - shows your oxygen level. It drops every turn outside the ship.";
+                return "OXYGEN - shows your oxygen level. It drops every turn, and is refilled in: "
+                    + map.getOxygenRefillLocation().getName() + ".";
             default:
                 return "There is no documentation available for command name '" + word + "'.";
         }

@@ -27,7 +27,15 @@ javac -d out src/*.java
 java -cp out Main
 ```
 
-To play a different game file: `java -cp out Main data/my-game.json`
+## Two games, one engine
+
+| Game | File | Run it |
+|---|---|---|
+| **Stranded** (the original OCTAD Team 2 game) - crash-landed on an alien planet, help the old man in the tavern and escape | `data/game.json` | `java -cp out Main` |
+| **The Sunken Galleon** - dive to an old wreck, help the old diver in the sea cave and bring the captain's Gold Compass back to your boat | `data/sunken-galleon.json` | `java -cp out Main data/sunken-galleon.json` |
+
+Both use exactly the same Java code - only the JSON file is different.
+To make your own game, copy one of the JSON files, change it, and run `java -cp out Main data/my-game.json`.
 
 ## The game data - `data/game.json`
 
