@@ -1,0 +1,59 @@
+# java-text-adventure-01
+
+OCTAD = **O**pen **C**ollege **T**ext **AD**venture
+
+A simple, text-only Java version of the **OCTAD Team 2** Unity C# text adventure
+(`OCTAD-team-2`, around 2018). Same planet, same locations and the same texts,
+but it runs in the terminal with plain Java - no libraries, no build tool.
+
+## The game
+
+Your ship has crash-landed on an alien planet. Your oxygen drops by 2% every turn
+you spend outside the ship (it refills when you go back inside). An oxygen tank in
+the cave tops you up by 20%.
+
+To escape: find the old man's hat, give it back to him in the tavern, and take his
+reward (a part for your ship) back to the ship.
+
+## Run it
+
+```bash
+javac -d out src/*.java
+```
+
+```bash
+java -cp out Main
+```
+
+## Commands
+
+| Command | Short form | What it does |
+|---|---|---|
+| `north` `south` `east` `west` | `n` `s` `e` `w` | move |
+| `look` | `l` | look around (look again to notice something else) |
+| `talk` | | talk to anyone here (may give you a quest) |
+| `pick up` / `pickup <item>` | `take`, `get` | pick up an item |
+| `give <item>` | | give an item to someone here |
+| `backpack` | `i` | show your items |
+| `journal` | `j` | show your quests |
+| `oxygen` | `o2` | show your oxygen level |
+| `help` / `help <command>` | `?` | list commands, plus a tip for this location |
+| `quit` | `q` | quit |
+
+## The classes
+
+| Unity C# (OCTAD-team-2) | Java | Notes |
+|---|---|---|
+| `MyGameManager` + `UserInputter` | `Game` | `Scanner` input loop + one method per command |
+| `CommandParser` + `CommandAndOtherWords` + `Util` enums | `CommandParser` + `Command` | verbs are plain Strings, synonyms mapped to one verb |
+| `Map` | `GameMap` | builds and links all 8 locations |
+| `Location` | `Location` | exits, descriptions, look/help texts, items, quest |
+| `Player` | `Player` | location, oxygen (int %), backpack, quests |
+| `PickUp` | `Item` | `usedInstantly` flag replaces the hard-coded id check |
+| `Quest` | `Quest` | adds the item needed + reward, so the quest can be finished |
+
+Differences from the Unity original:
+- finished the hat quest (`give hat`) and added a win (repair the ship) and lose (oxygen runs out)
+- fixed bugs: `backpack`/`journal` only listed the last entry, LOOK and HELP shared one counter,
+  and the Scrapyard's look texts were overwritten by its help texts
+- the Cave's "lantern" look text now hints at the oxygen tank instead (there is no lantern item)
